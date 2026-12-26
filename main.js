@@ -37,23 +37,6 @@ const quadro=t=>{const fim=t>=DUR;riscos.forEach(r=>r.style.strokeDashoffset=1-s
 let t0=0,raf=0;const abre=()=>{cancelAnimationFrame(raf);t0=0;const f=a=>{t0||=a;if(!quadro((a-t0)/1000))raf=requestAnimationFrame(f)};quadro(0);raf=requestAnimationFrame(f)};
 calmo?quadro(9):abre();$(".topo__l").onclick=()=>calmo||abre();
 
-// ---- brincadeira
-const mesa=$(".mesa"),pega=$("[data-pega]"),alt=$("#alt"),diz=$("[data-diz]"),bt=$("[data-solta]"),conta=$("[data-conta]"),Y0=112,Y1=-40;
-let rolando=0,tent=0,certo=0,ult="",pos=[0,0];const poe=p=>{pos=p;pega.setAttribute("transform",`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`)},yDe=v=>Y0+(Y1-Y0)*v/100;
-const apoia=()=>{const y=yDe(+alt.value);poe([xD(y),y]);alt.setAttribute("aria-valuetext",`${alt.value} de 100`)};
-const limpa=()=>{if(certo){certo=0;tent=0;mesa.classList.remove("certo");bt.textContent="Soltar a bola";conta.hidden=true;diz.textContent="Arraste a bola ou use o controle."}};
-const acaba=r=>{rolando=0;bt.disabled=alt.disabled=false;ult=r;if(r=="certo"){certo=1;mesa.classList.add("certo");diz.textContent=tent==1?"No lugar, e de primeira.":`No lugar, em ${tent} tentativas.`;bt.textContent="Jogar de novo";
-  conta.hidden=false;liga(conta,`Olá! No site do estúdio, coloquei a cabeça da figura no lugar ${tent==1?"de primeira":`em ${tent} tentativas`}. Agora quero marcar uma aula de pilates.`)}
- else{diz.textContent=r=="faltou"?"Faltou altura. Suba um pouco a bola.":"Passou do ombro. Desça um pouco a bola.";apoia()}};
-const vai=()=>{if(rolando)return;if(certo){limpa();alt.value=18;apoia();return}rolando=1;tent++;bt.disabled=alt.disabled=true;diz.textContent="Lá vai ela.";const f=solta(yDe(+alt.value));if(calmo){poe(f.q[f.q.length-1]);return acaba(f.r)}
- let a0=0;const g=a=>{a0||=a;const i=Math.floor((a-a0)/1000*120);poe(f.q[Math.min(i,f.q.length-1)]);i<f.q.length+(f.r=="faltou"?40:0)?requestAnimationFrame(g):acaba(f.r)};requestAnimationFrame(g)};
-bt.onclick=vai;alt.oninput=()=>{limpa();apoia()};
-let puxa=0;const noSvg=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(mesa.getScreenCTM().inverse());
-pega.addEventListener("pointerdown",e=>{if(rolando||certo||e.button)return;e.preventDefault();puxa={d:noSvg(e).y-pos[1],m:0};pega.setPointerCapture(e.pointerId)});
-pega.addEventListener("touchstart",e=>{if(!rolando&&!certo)e.preventDefault()},{passive:false});
-pega.addEventListener("pointermove",e=>{if(!puxa)return;const y=lim(noSvg(e).y-puxa.d,Y1,Y0),v=Math.round((y-Y0)/(Y1-Y0)*100);if(v!=+alt.value)puxa.m=1;alt.value=v;apoia()});
-pega.addEventListener("pointerup",()=>{const m=puxa&&puxa.m;puxa=0;if(m)vai()});pega.addEventListener("pointercancel",()=>puxa=0);apoia();
-
 // ---- horário (Poços de Caldas = Brasília). ?quando=2026-12-28T10:20 simula
 const q=new URLSearchParams(location.search).get("quando"),ag=()=>{if(q)return new Date(q+":00Z");const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts().map(x=>[x.type,x.value]));return new Date(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`)};
 const feriado=d=>{const a=d.getUTCFullYear(),f=Math.floor,c=a%19,b=f(a/100),h=(b-f(b/4)-f((8*b+13)/25)+19*c+15)%30,i=h-f(h/28)*(1-f(29/(h+1))*f((21-c)/11)),j=(a+f(a/4)+i+2-b+f(b/4))%7,l=i-j,m=3+f((l+40)/44),P=Date.UTC(a,m-1,l+28-31*f(m/4)),k=d.toISOString().slice(5,10),dif=Math.round((Date.UTC(a,d.getUTCMonth(),d.getUTCDate())-P)/864e5);
@@ -74,5 +57,8 @@ hora();setInterval(hora,30000);$("[data-ano]").textContent=ag().getUTCFullYear()
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);if(e.target==curva){visto=1;hora()}else e.target.classList.add("v")}}),{threshold:.2});$$("[data-v]").forEach(e=>io.observe(e));io.observe(curva);
 if(calmo){$$("[data-v]").forEach(e=>e.classList.add("v"));visto=1;hora()}
 const barra=$(".barra");new IntersectionObserver(([e])=>{barra.classList.toggle("on",!e.isIntersecting);$$(".barra__l,.barra__b").forEach(a=>a.tabIndex=e.isIntersecting?-1:0)},{rootMargin:"-80px 0px 0px"}).observe(topo);
-window.juliana={quadro,solta,yDe,para:()=>cancelAnimationFrame(raf),estado:()=>({altura:+alt.value,ult,tent,certo,diz:diz.textContent})};
 })();
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
